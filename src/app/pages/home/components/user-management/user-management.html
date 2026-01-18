@@ -1,0 +1,102 @@
+<div class="container mx-auto p-4">
+    <div class="overflow-x-auto rounded-lg shadow-xl border border-white/10 bg-black/40 backdrop-blur-sm">
+        <table class="w-full text-left text-sm text-gray-300">
+            <thead class="bg-gray-800/50 text-xs uppercase text-white">
+                <tr>
+                    <th class="px-6 py-3">Name</th>
+                    <th class="px-6 py-3">Username</th>
+                    <th class="px-6 py-3">Email</th>
+                    <th class="px-6 py-3">Phone</th>
+                    <th class="px-6 py-3">Age</th>
+                    <th class="px-6 py-3">Place</th>
+                    <th class="px-6 py-3">Role</th>
+                    <th class="px-6 py-3 text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let user of userList" class="border-b border-gray-700 hover:bg-white/5 transition-colors">
+                    <td class="px-6 py-4 font-medium text-white">{{ user.name }}</td>
+                    <td class="px-6 py-4">{{ user.userName }}</td>
+                    <td class="px-6 py-4">{{ user.email }}</td>
+                    <td class="px-6 py-4">{{ user.phoneno }}</td>
+                    <td class="px-6 py-4">{{ user.age }}</td>
+                    <td class="px-6 py-4">{{ user.place }}</td>
+                    <td class="px-6 py-4">
+                        <span class="rounded bg-blue-900 px-2 py-1 text-xs font-bold text-blue-300">
+                            {{ user.role === 1 ? 'Admin' : user.role === 2 ? 'Event Org' : user.role === 3 ? 'Security'
+                            : 'User' }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <button (click)="onEdit(user)"
+                            class="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div *ngIf="userList.length === 0" class="p-4 text-center text-gray-400">
+            No users found or error fetching data. Check console.
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div *ngIf="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-lg bg-gray-900 border border-white/10 p-6 shadow-2xl">
+        <h2 class="mb-6 text-2xl font-bold text-white">Edit User</h2>
+        <div class="grid grid-cols-2 gap-4">
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Name</label>
+                <input [(ngModel)]="selectedUser.name"
+                    class="w-full rounded bg-gray-800 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Username</label>
+                <input [(ngModel)]="selectedUser.userName"
+                    class="w-full rounded bg-gray-800 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Email</label>
+                <input [(ngModel)]="selectedUser.email"
+                    class="w-full rounded bg-gray-800 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Phone</label>
+                <input [(ngModel)]="selectedUser.phoneno"
+                    class="w-full rounded bg-gray-800 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Age</label>
+                <input [(ngModel)]="selectedUser.age" type="number"
+                    class="w-full rounded bg-gray-800 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Place</label>
+                <input [(ngModel)]="selectedUser.place"
+                    class="w-full rounded bg-gray-800 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Role</label>
+                <select [(ngModel)]="selectedUser.role"
+                    class="w-full rounded bg-gray-800 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option [value]="1">Admin</option>
+                    <option [value]="2">Event Organizer</option>
+                    <option [value]="3">Security Personnel</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Password</label>
+                <input [(ngModel)]="selectedUser.password" type="text"
+                    class="w-full rounded bg-gray-800 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+        <div class="flex justify-end gap-4 mt-6">
+            <button (click)="onCloseModal()"
+                class="rounded bg-gray-600 px-4 py-2 font-bold text-white hover:bg-gray-700 transition-colors">Cancel</button>
+            <button (click)="onSave()"
+                class="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700 transition-colors">Save</button>
+        </div>
+    </div>
+</div>

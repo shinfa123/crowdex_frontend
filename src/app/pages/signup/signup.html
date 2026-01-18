@@ -1,0 +1,79 @@
+<div class="flex min-h-screen items-center justify-center bg-cover bg-center"
+  style="background-image: url('assets/background.png');">
+  <div class="absolute inset-0 bg-black/60 pointer-events-none"></div>
+
+  <div
+    class="relative z-10 w-full max-w-md rounded-lg bg-black/50 backdrop-blur-md p-8 shadow-2xl border border-white/10 my-8">
+    <h2 class="mb-2 text-center text-3xl font-bold text-white tracking-widest">CROWDEX</h2>
+    <h3 class="mb-6 text-center text-xl font-semibold text-gray-300">Sign Up</h3>
+    <form (ngSubmit)="onSignup()">
+      <div class="mb-4">
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="name">Name</label>
+        <input [(ngModel)]="signupObj.name" name="name"
+          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+          id="name" type="text" placeholder="Full Name">
+      </div>
+      <div class="mb-4">
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="role">Role</label>
+        <select [(ngModel)]="signupObj.role" name="role"
+          class="focus:shadow-outline w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white shadow focus:outline-none focus:border-blue-500 transition-colors"
+          id="role">
+          <option [value]="1" class="text-black">Admin</option>
+          <option [value]="2" class="text-black">Event Organizer</option>
+          <option [value]="3" class="text-black">Security Personnel</option>
+        </select>
+      </div>
+      <div class="mb-4 flex gap-4">
+        <div class="w-1/2">
+          <label class="mb-2 block text-sm font-bold text-gray-300" for="age">Age</label>
+          <input [(ngModel)]="signupObj.age" name="age"
+            class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+            id="age" type="text" placeholder="Age">
+        </div>
+        <div class="w-1/2">
+          <label class="mb-2 block text-sm font-bold text-gray-300" for="place">Place</label>
+          <input [(ngModel)]="signupObj.place" name="place"
+            class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+            id="place" type="text" placeholder="Place">
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="phoneno">Phone No</label>
+        <input [(ngModel)]="signupObj.phoneno" name="phoneno"
+          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+          id="phoneno" type="text" placeholder="Phone Number">
+      </div>
+      <div class="mb-4">
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="email">Email</label>
+        <input [(ngModel)]="signupObj.email" name="email"
+          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+          id="email" type="email" placeholder="Email Address">
+      </div>
+      <div class="mb-4">
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="username">Username</label>
+        <input [(ngModel)]="signupObj.userName" name="username"
+          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+          id="username" type="text" placeholder="Username">
+      </div>
+      <div class="mb-6">
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="password">Password</label>
+        <input [(ngModel)]="signupObj.password" name="password"
+          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+          id="password" type="password" placeholder="******************">
+      </div>
+      <div class="flex items-center justify-between">
+        <button
+          class="focus:shadow-outline w-full rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700 focus:outline-none transition-colors shadow-lg shadow-blue-600/30"
+          type="submit">
+          Sign Up
+        </button>
+      </div>
+      <div class="mt-4 text-center">
+        <a class="inline-block align-baseline text-sm font-bold text-blue-400 hover:text-blue-300 transition-colors"
+          routerLink="/login">
+          Already have an account?
+        </a>
+      </div>
+    </form>
+  </div>
+</div>

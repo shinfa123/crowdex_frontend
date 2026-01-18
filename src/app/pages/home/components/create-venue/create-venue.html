@@ -1,0 +1,99 @@
+<div class="h-full overflow-y-auto rounded-lg shadow-xl border border-white/10 bg-black/40 backdrop-blur-sm p-6">
+    <h2 class="mb-6 text-2xl font-bold text-white">Create New Venue</h2>
+    <form (ngSubmit)="onCreate()">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Venue Name</label>
+                <input [(ngModel)]="venueObj.venueName" name="venueName" type="text"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                    placeholder="Stadium A" required>
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Location</label>
+                <input [(ngModel)]="venueObj.location" name="location" type="text"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                    placeholder="New York, NY">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Total Capacity</label>
+                <input [(ngModel)]="venueObj.totalCapacity" name="totalCapacity" type="number"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Number of Gates</label>
+                <input [(ngModel)]="venueObj.numberOfGates" name="numberOfGates" type="number"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Length (meters)</label>
+                <input [(ngModel)]="venueObj.length" name="length" type="number" step="0.01"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Width (meters)</label>
+                <input [(ngModel)]="venueObj.width" name="width" type="number" step="0.01"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4 flex items-center">
+                <label class="flex items-center space-x-3 cursor-pointer">
+                    <input [(ngModel)]="venueObj.active" name="active" type="checkbox"
+                        class="form-checkbox h-5 w-5 text-blue-600 bg-gray-900 border-gray-600 rounded focus:ring-blue-500">
+                    <span class="text-gray-300 font-bold text-sm">Active Venue</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Map Location Section -->
+        <div class="mt-6 border-t border-white/10 pt-6">
+            <h3 class="text-lg font-bold text-white mb-4">
+                <i class="fas fa-map-marker-alt mr-2"></i>
+                Location Coordinates
+            </h3>
+
+            <!-- Leaflet Map -->
+            <div class="mb-6 rounded-lg overflow-hidden border border-gray-600 shadow-xl">
+                <div id="venue-map" style="height: 400px; width: 100%;"></div>
+            </div>
+
+            <div class="bg-blue-900/20 border border-blue-600/30 rounded-lg p-4 mb-4">
+                <p class="text-sm text-blue-200">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>Click on the map</strong> to set the venue location. The marker will appear at the selected
+                    position.
+                </p>
+                <p class="text-xs text-blue-300 mt-2">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    Powered by OpenStreetMap (free, no API key required)
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="mb-4">
+                    <label class="mb-2 block text-sm font-bold text-gray-300">Latitude</label>
+                    <input [(ngModel)]="venueObj.latitude" name="latitude" type="number" step="0.000001"
+                        (change)="updateMapFromCoordinates()"
+                        class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                        placeholder="e.g., 40.7128">
+                </div>
+                <div class="mb-4">
+                    <label class="mb-2 block text-sm font-bold text-gray-300">Longitude</label>
+                    <input [(ngModel)]="venueObj.longitude" name="longitude" type="number" step="0.000001"
+                        (change)="updateMapFromCoordinates()"
+                        class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                        placeholder="e.g., -74.0060">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-4 mt-8 pt-4 border-t border-white/10">
+            <button type="button" (click)="onCancel()"
+                class="rounded bg-gray-600 px-6 py-2 font-bold text-white hover:bg-gray-700 transition-colors shadow-lg">
+                Cancel
+            </button>
+            <button type="submit"
+                class="rounded bg-blue-600 px-6 py-2 font-bold text-white hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30">
+                Save Venue
+            </button>
+        </div>
+    </form>
+</div>

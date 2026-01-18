@@ -1,0 +1,37 @@
+<div class="flex min-h-screen items-center justify-center bg-cover bg-center"
+    style="background-image: url('assets/background.png');">
+    <div class="absolute inset-0 bg-black/60 pointer-events-none"></div>
+
+    <div
+        class="relative z-10 w-full max-w-sm rounded-lg bg-black/50 backdrop-blur-md p-8 shadow-2xl border border-white/10">
+        <h2 class="mb-6 text-center text-3xl font-bold text-white tracking-widest">CROWDEX</h2>
+        <h3 class="mb-6 text-center text-xl font-semibold text-gray-300">Login</h3>
+        <form (ngSubmit)="onLogin()">
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300" for="username">Username</label>
+                <input [(ngModel)]="loginObj.username" name="username"
+                    class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+                    id="username" type="text" placeholder="Username">
+            </div>
+            <div class="mb-6">
+                <label class="mb-2 block text-sm font-bold text-gray-300" for="password">Password</label>
+                <input [(ngModel)]="loginObj.password" name="password"
+                    class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+                    id="password" type="password" placeholder="******************">
+            </div>
+            <div class="flex items-center justify-between">
+                <button
+                    class="focus:shadow-outline w-full rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700 focus:outline-none transition-colors shadow-lg shadow-blue-600/30"
+                    type="submit">
+                    Login
+                </button>
+            </div>
+            <div class="mt-4 text-center">
+                <a class="inline-block align-baseline text-sm font-bold text-blue-400 hover:text-blue-300 transition-colors"
+                    routerLink="/signup">
+                    Create Account
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

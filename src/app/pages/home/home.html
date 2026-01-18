@@ -1,0 +1,61 @@
+<div class="flex h-screen w-full overflow-hidden bg-cover bg-center text-white"
+    style="background-image: url('assets/background.png');">
+    <!-- Overlay for better readability -->
+    <div class="absolute inset-0 bg-black/60 pointer-events-none"></div>
+
+    <!-- Sidebar -->
+    <aside class="relative z-10 w-64 flex-shrink-0 flex flex-col border-r border-white/10 bg-black/40 backdrop-blur-md">
+        <div class="p-6 flex items-center justify-center border-b border-white/10">
+            <h1 class="text-2xl font-bold tracking-wider text-blue-400">CROWDEX</h1>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-2 px-2">
+                <li *ngFor="let item of menuItems">
+                    <button (click)="onMenuClick(item.name)"
+                        class="flex w-full items-center rounded-lg px-4 py-3 text-left transition-all duration-200 hover:bg-white/10"
+                        [ngClass]="{'bg-blue-600/80 text-white shadow-lg': selectedMenu === item.name, 'text-gray-300 hover:text-white': selectedMenu !== item.name}">
+                        <span class="font-medium">{{ item.name }}</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-white/10">
+            <button (click)="logout()"
+                class="flex w-full items-center justify-center rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 font-semibold transition-all duration-200">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 overflow-y-auto p-8">
+        <header class="mb-8 flex items-center justify-between">
+            <h2 class="text-3xl font-bold text-white">{{ selectedMenu }}</h2>
+            <div class="flex items-center gap-4">
+                <div class="h-10 w-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500"></div>
+                <span class="font-medium text-gray-200">Admin User</span>
+            </div>
+        </header>
+
+        <!-- Content Placeholder -->
+        <div class="h-full">
+            <div *ngIf="selectedMenu === 'Live Event & DashBoard'" class="h-full">
+                <app-live-dashboard></app-live-dashboard>
+            </div>
+            <div *ngIf="selectedMenu === 'User Management'" class="h-full">
+                <app-user-management></app-user-management>
+            </div>
+            <div *ngIf="selectedMenu === 'Event Management'" class="h-full">
+                <app-event-management></app-event-management>
+            </div>
+            <div *ngIf="selectedMenu === 'Venue Management'" class="h-full">
+                <app-venue-management></app-venue-management>
+            </div>
+            <div *ngIf="selectedMenu === 'About'" class="h-full">
+                <app-about></app-about>
+            </div>
+        </div>
+    </main>
+</div>

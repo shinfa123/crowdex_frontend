@@ -1,0 +1,80 @@
+<div class="h-full space-y-6">
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-bold text-white flex items-center">
+            <span class="relative flex h-3 w-3 mr-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+            </span>
+            Live Events & Monitoring
+        </h2>
+        <div class="text-sm text-gray-400">
+            Auto-refreshing every 30s
+        </div>
+    </div>
+
+    <div *ngIf="loading && liveEvents.length === 0" class="flex justify-center items-center py-20">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+    </div>
+
+    <div *ngIf="!loading && liveEvents.length === 0"
+        class="rounded-xl border border-dashed border-white/10 bg-black/20 p-12 text-center">
+        <i class="fas fa-calendar-times text-4xl text-gray-600 mb-4"></i>
+        <p class="text-xl text-gray-400 font-medium">No live events at the moment</p>
+        <p class="text-gray-500 text-sm mt-2">Check Event Management to start or schedule events.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div *ngFor="let event of liveEvents" [ngClass]="getRiskBorder(event)"
+            class="relative rounded-xl border bg-black/40 backdrop-blur-md p-6 shadow-xl transition-all hover:scale-[1.02] hover:bg-black/50">
+
+            <!-- Risk Indicator -->
+            <div class="absolute -top-3 -right-3">
+                <div [ngClass]="getRiskColor(event)"
+                    class="h-8 w-8 rounded-full flex items-center justify-center text-white shadow-lg animate-pulse">
+                    <i class="fas"
+                        [ngClass]="{'fa-exclamation-triangle': getRiskLevel(event) === 'RED', 'fa-exclamation-circle': getRiskLevel(event) === 'YELLOW', 'fa-check-circle': getRiskLevel(event) === 'GREEN'}"></i>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="text-xl font-bold text-white truncate">{{ event.eventName }}</h3>
+                <p class="text-blue-400 text-sm font-semibold uppercase tracking-wider">{{ event.eventType }}</p>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center text-gray-300">
+                    <i class="fas fa-map-marker-alt w-5 text-gray-500"></i>
+                    <span class="text-sm">{{ event.venue?.venueName }}</span>
+                </div>
+
+                <div class="flex items-center text-gray-300">
+                    <i class="fas fa-clock w-5 text-gray-500"></i>
+                    <span class="text-sm">Started at: {{ event.startTime }}</span>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-white/10">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs text-gray-400 uppercase font-bold tracking-widest">Attendance</span>
+                        <span class="text-sm font-bold text-white">{{ event.expectedCrowd }} / {{ event.maxCapacity
+                            }}</span>
+                    </div>
+                    <div class="w-full bg-gray-800 rounded-full h-2">
+                        <div class="h-2 rounded-full transition-all duration-1000"
+                            [ngClass]="{'bg-green-500': getRiskLevel(event) === 'GREEN', 'bg-yellow-500': getRiskLevel(event) === 'YELLOW', 'bg-red-500': getRiskLevel(event) === 'RED'}"
+                            [style.width.%]="(event.expectedCrowd/event.maxCapacity) * 100">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center mt-4">
+                    <span class="text-xs font-bold px-2 py-1 rounded bg-blue-900/40 text-blue-300">
+                        {{ getRiskLabel(event) }}
+                    </span>
+                    <button class="text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors">
+                        VIEW DETAILS <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

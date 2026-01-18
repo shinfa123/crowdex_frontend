@@ -1,0 +1,81 @@
+<div class="h-full overflow-y-auto rounded-lg shadow-xl border border-white/10 bg-black/40 backdrop-blur-sm p-6">
+    <h2 class="mb-6 text-2xl font-bold text-white">Create New Event</h2>
+    <form (ngSubmit)="onCreate()">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Event Name</label>
+                <input [(ngModel)]="eventObj.eventName" name="eventName" type="text"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                    placeholder="Concert 2024">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Event Type</label>
+                <input [(ngModel)]="eventObj.eventType" name="eventType" type="text"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                    placeholder="Music, Sports, etc.">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Date</label>
+                <input [(ngModel)]="eventObj.eventDate" name="eventDate" type="date"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Status</label>
+                <select [(ngModel)]="eventObj.status" name="status"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                    <option value="PLANNED">PLANNED</option>
+                    <option value="LIVE">LIVE</option>
+                    <option value="COMPLETED">COMPLETED</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Start Time</label>
+                <input [(ngModel)]="eventObj.startTime" name="startTime" type="time"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">End Time</label>
+                <input [(ngModel)]="eventObj.endTime" name="endTime" type="time"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Expected Crowd</label>
+                <input [(ngModel)]="eventObj.expectedCrowd" name="expectedCrowd" type="number"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Max Capacity</label>
+                <input [(ngModel)]="eventObj.maxCapacity" name="maxCapacity" type="number"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Venue</label>
+                <select [(ngModel)]="eventObj.venue" name="venue" [compareWith]="compareVenues"
+                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                    <option [ngValue]="null">Select Venue</option>
+                    <option *ngFor="let venue of venueList" [ngValue]="venue">
+                        {{ venue.venueName }} - {{ venue.location }}
+                    </option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="flex items-center space-x-3">
+                    <input [(ngModel)]="eventObj.monitoringEnabled" name="monitoringEnabled" type="checkbox"
+                        class="form-checkbox h-5 w-5 text-blue-600 bg-gray-900 border-gray-600 rounded focus:ring-blue-500">
+                    <span class="text-gray-300 font-bold text-sm">Monitoring Enabled</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-4 mt-8 pt-4 border-t border-white/10">
+            <button type="button" (click)="onCancel()"
+                class="rounded bg-gray-600 px-6 py-2 font-bold text-white hover:bg-gray-700 transition-colors shadow-lg">
+                Cancel
+            </button>
+            <button type="submit"
+                class="rounded bg-blue-600 px-6 py-2 font-bold text-white hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30">
+                Save Event
+            </button>
+        </div>
+    </form>
+</div>
