@@ -13,9 +13,12 @@ import { AuthService } from '../../../../services/auth.service';
 export class UserManagement implements OnInit {
   authService = inject(AuthService);
   cd = inject(ChangeDetectorRef);
+
   userList: any[] = [];
   isModalOpen = false;
+  isCreate = false;
   selectedUser: any = {};
+  formErrors: any = {};
 
   ngOnInit() {
     this.getAllUsers();
@@ -42,25 +45,113 @@ export class UserManagement implements OnInit {
   }
 
   onEdit(user: any) {
-    this.selectedUser = { ...user }; // Create a copy to avoid direct mutation
+    this.selectedUser = { ...user };
+    // Ensure isActive is a boolean
+    this.selectedUser.isActive = !!this.selectedUser.isActive;
+    this.isCreate = false;
+    this.formErrors = {};
+    this.isModalOpen = true;
+  }
+
+  onCreate() {
+    this.selectedUser = {
+      name: '',
+      userName: '',
+      email: '',
+      password: '',
+      phoneno: '',
+      age: null,
+      place: '',
+      role: 3,
+      isActive: false,
+      active: false,
+      isAdmin: false,
+      admin: false
+    };
+    this.isCreate = true;
+    this.formErrors = {};
     this.isModalOpen = true;
   }
 
   onCloseModal() {
     this.isModalOpen = false;
     this.selectedUser = {};
+    this.formErrors = {};
+  }
+
+  validateForm(): boolean {
+    const errors: any = {};
+    const u = this.selectedUser;
+
+    if (!u.name || u.name.trim() === '') {
+      errors['name'] = 'Name is required.';
+    } else if (u.name.trim().length < 2) {
+      errors['name'] = 'Name must be at least 2 characters.';
+    }
+
+    if (!u.userName || u.userName.trim() === '') {
+      errors['userName'] = 'Username is required.';
+    } else if (u.userName.trim().length < 3) {
+      errors['userName'] = 'Username must be at least 3 characters.';
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!u.email || u.email.trim() === '') {
+      errors['email'] = 'Email is required.';
+    } else if (!emailPattern.test(u.email.trim())) {
+      errors['email'] = 'Enter a valid email address.';
+    }
+
+    if (this.isCreate || u.password) {
+      if (!u.password || u.password.trim() === '') {
+        errors['password'] = 'Password is required.';
+      } else if (u.password.trim().length < 5) {
+        errors['password'] = 'Password must be at least 5 characters.';
+      }
+    }
+
+    const phonePattern = /^[0-9]{7,15}$/;
+    if (!u.phoneno || u.phoneno.toString().trim() === '') {
+      errors['phoneno'] = 'Phone number is required.';
+    } else if (!phonePattern.test(u.phoneno.toString().trim())) {
+      errors['phoneno'] = 'Enter a valid phone number (7-15 digits).';
+    }
+
+    if (u.age === null || u.age === undefined || u.age === '') {
+      errors['age'] = 'Age is required.';
+    } else if (isNaN(Number(u.age)) || Number(u.age) < 1 || Number(u.age) > 120) {
+      errors['age'] = 'Enter a valid age between 1 and 120.';
+    }
+
+    if (!u.place || u.place.trim() === '') {
+      errors['place'] = 'Place is required.';
+    }
+
+    if (!u.role) {
+      errors['role'] = 'Role is required.';
+    }
+
+    this.formErrors = errors;
+    return Object.keys(errors).length === 0;
   }
 
   onSave() {
+    if (!this.validateForm()) {
+      return;
+    }
+
+    // Sync active with isActive
+    this.selectedUser.active = this.selectedUser.isActive;
+
     this.authService.signup(this.selectedUser).subscribe({
       next: (res: any) => {
-        alert('User updated successfully');
+        alert(this.isCreate ? 'User created successfully!' : 'User updated successfully!');
         this.getAllUsers();
         this.onCloseModal();
       },
       error: (err: any) => {
-        console.error('Error updating user:', err);
-        alert('Failed to update user');
+        console.error('Error saving user:', err);
+        alert('Failed to save user. Please try again.');
       }
     });
   }
