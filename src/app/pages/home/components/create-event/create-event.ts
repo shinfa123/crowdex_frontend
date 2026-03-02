@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, Input, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { AuthService } from '../../../../services/auth.service';
 
 @Component({
@@ -24,12 +24,19 @@ export class CreateEvent implements OnInit {
         eventDate: '',
         startTime: '',
         endTime: '',
-        expectedCrowd: 0,
-        maxCapacity: 0,
+        expectedCrowd: null,
+        maxCapacity: null,
         monitoringEnabled: false,
         venue: null,
-        status: 'PLANNED'
+        status: ''
     };
+
+    // Cross-field error flags
+    pastDateError = false;
+    endTimeError = false;
+    capacityError = false;
+    crossFieldErrors: string[] = [];
+    formSubmitAttempted = false;
 
     ngOnInit() {
         // Fetch venues for dropdown
@@ -43,8 +50,6 @@ export class CreateEvent implements OnInit {
                 } else {
                     this.venueList = [];
                 }
-
-                // Force change detection to update UI
                 this.cdr.detectChanges();
             },
             error: (err: any) => {
@@ -55,7 +60,6 @@ export class CreateEvent implements OnInit {
         // If editing, populate form
         if (this.eventData) {
             this.eventObj = { ...this.eventData };
-            // Force change detection after setting edit data
             this.cdr.detectChanges();
         }
     }
@@ -65,12 +69,60 @@ export class CreateEvent implements OnInit {
         return v1 && v2 ? v1.id === v2.id : v1 === v2;
     }
 
-    onCreate() {
+    /** Run cross-field validations and update error flags. Returns true if all pass. */
+    validateCrossFields(): boolean {
+        this.crossFieldErrors = [];
+
+        // 1. Date must not be in the past
+        this.pastDateError = false;
+        if (this.eventObj.eventDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const selected = new Date(this.eventObj.eventDate);
+            if (selected < today) {
+                this.pastDateError = true;
+                this.crossFieldErrors.push('Date cannot be in the past.');
+            }
+        }
+
+        // 2. End time must be after start time
+        this.endTimeError = false;
+        if (this.eventObj.startTime && this.eventObj.endTime) {
+            if (this.eventObj.endTime <= this.eventObj.startTime) {
+                this.endTimeError = true;
+                this.crossFieldErrors.push('End time must be after start time.');
+            }
+        }
+
+        // 3. Max capacity must be >= expected crowd
+        this.capacityError = false;
+        const crowd = Number(this.eventObj.expectedCrowd);
+        const capacity = Number(this.eventObj.maxCapacity);
+        if (crowd > 0 && capacity > 0 && capacity < crowd) {
+            this.capacityError = true;
+            this.crossFieldErrors.push('Max capacity must be ≥ expected crowd.');
+        }
+
+        return this.crossFieldErrors.length === 0;
+    }
+
+    onCreate(form: NgForm) {
+        this.formSubmitAttempted = true;
+
+        // Mark all fields as touched to trigger template validation messages
+        Object.values(form.controls).forEach(ctrl => ctrl.markAsTouched());
+
+        const crossValid = this.validateCrossFields();
+
+        if (form.invalid || !crossValid) {
+            return;
+        }
+
         console.log('Saving event with venue:', this.eventObj);
         this.authService.createEvent(this.eventObj).subscribe({
             next: (res: any) => {
                 alert('Event Saved Successfully');
-                this.cancel.emit(); // This will trigger list refresh in parent
+                this.cancel.emit(); // Trigger list refresh in parent
             },
             error: (err: any) => {
                 console.error('Error saving event:', err);

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, Input, OnInit, inject, AfterViewInit, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { AuthService } from '../../../../services/auth.service';
 import * as L from 'leaflet';
 
@@ -21,14 +21,16 @@ export class CreateVenue implements OnInit, AfterViewInit {
     venueObj: any = {
         venueName: '',
         location: '',
-        totalCapacity: 0,
-        numberOfGates: 0,
+        numberOfGates: null,
         active: true,
-        length: 0.0,
-        width: 0.0,
+        length: null,
+        width: null,
         longitude: null,
         latitude: null
     };
+
+    coordinatesError = false;
+    formSubmitAttempted = false;
 
     // Leaflet map and marker
     private map: L.Map | null = null;
@@ -80,6 +82,7 @@ export class CreateVenue implements OnInit, AfterViewInit {
 
                 this.venueObj.latitude = clickedLat;
                 this.venueObj.longitude = clickedLng;
+                this.coordinatesError = false;
 
                 this.addMarker(clickedLat, clickedLng);
 
@@ -118,19 +121,32 @@ export class CreateVenue implements OnInit, AfterViewInit {
             if (!isNaN(lat) && !isNaN(lng) && this.map) {
                 this.map.setView([lat, lng], 12);
                 this.addMarker(lat, lng);
+                this.coordinatesError = false;
             }
         }
     }
 
-    onCreate() {
+    onCreate(form: NgForm) {
+        this.formSubmitAttempted = true;
+
+        // Mark all fields as touched to trigger template validation messages
+        Object.values(form.controls).forEach(ctrl => ctrl.markAsTouched());
+
+        // Validate coordinates (set via map click — not covered by ngModel required alone)
+        this.coordinatesError = !this.venueObj.latitude || !this.venueObj.longitude;
+
+        if (form.invalid || this.coordinatesError) {
+            return;
+        }
+
         this.authService.createVenue(this.venueObj).subscribe({
             next: (res: any) => {
-                alert('Venue Created Successfully');
+                alert('Venue Saved Successfully');
                 this.cancel.emit();
             },
             error: (err: any) => {
                 console.error('Error creating venue:', err);
-                alert('Failed to create venue');
+                alert('Failed to save venue');
             }
         });
     }

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
@@ -26,7 +26,17 @@ export class Signup {
     role: 1
   };
 
-  onSignup() {
+  showPassword = false;
+
+  togglePassword() {
+    this.showPassword = !this.showPassword;
+  }
+
+  onSignup(form: NgForm) {
+    // Mark all fields touched to show validation errors
+    Object.values(form.controls).forEach(ctrl => ctrl.markAsTouched());
+    if (form.invalid) return;
+
     this.authService.signup(this.signupObj).subscribe({
       next: (res: any) => {
         alert('Signup Success');
@@ -36,6 +46,6 @@ export class Signup {
         console.error(err);
         alert('Signup Failed');
       }
-    })
+    });
   }
 }

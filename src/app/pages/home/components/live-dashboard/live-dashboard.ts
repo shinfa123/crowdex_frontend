@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../../services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-live-dashboard',
@@ -12,6 +13,7 @@ import { AuthService } from '../../../../services/auth.service';
 export class LiveDashboard implements OnInit {
     authService = inject(AuthService);
     cdr = inject(ChangeDetectorRef);
+    router = inject(Router);
     liveEvents: any[] = [];
     loading = true;
 
@@ -74,5 +76,9 @@ export class LiveDashboard implements OnInit {
             case 'GREEN': return 'border-green-500/50';
             default: return 'border-gray-600';
         }
+    }
+
+    viewDetails(event: any) {
+        this.router.navigate(['/event-details'], { state: { event } });
     }
 }

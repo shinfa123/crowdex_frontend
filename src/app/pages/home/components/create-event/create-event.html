@@ -1,70 +1,161 @@
 <div class="h-full overflow-y-auto rounded-lg shadow-xl border border-white/10 bg-black/40 backdrop-blur-sm p-6">
-    <h2 class="mb-6 text-2xl font-bold text-white">Create New Event</h2>
-    <form (ngSubmit)="onCreate()">
+    <h2 class="mb-6 text-2xl font-bold text-white">{{ eventData ? 'Edit Event' : 'Create New Event' }}</h2>
+    <form #eventForm="ngForm" (ngSubmit)="onCreate(eventForm)" novalidate>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Event Name -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Event Name</label>
-                <input [(ngModel)]="eventObj.eventName" name="eventName" type="text"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                <label class="mb-2 block text-sm font-bold text-gray-300">Event Name <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="eventObj.eventName" name="eventName" type="text" #eventName="ngModel" required
+                    minlength="3" maxlength="100"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none placeholder-gray-500 ' + (eventName.invalid && eventName.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
                     placeholder="Concert 2024">
+                <div *ngIf="eventName.invalid && eventName.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="eventName.errors?.['required']">Event name is required.</span>
+                    <span *ngIf="eventName.errors?.['minlength']">Minimum 3 characters required.</span>
+                    <span *ngIf="eventName.errors?.['maxlength']">Maximum 100 characters allowed.</span>
+                </div>
             </div>
+
+            <!-- Event Type -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Event Type</label>
-                <input [(ngModel)]="eventObj.eventType" name="eventType" type="text"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                <label class="mb-2 block text-sm font-bold text-gray-300">Event Type <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="eventObj.eventType" name="eventType" type="text" #eventType="ngModel" required
+                    minlength="2" maxlength="50"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none placeholder-gray-500 ' + (eventType.invalid && eventType.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
                     placeholder="Music, Sports, etc.">
+                <div *ngIf="eventType.invalid && eventType.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="eventType.errors?.['required']">Event type is required.</span>
+                    <span *ngIf="eventType.errors?.['minlength']">Minimum 2 characters required.</span>
+                    <span *ngIf="eventType.errors?.['maxlength']">Maximum 50 characters allowed.</span>
+                </div>
             </div>
+
+            <!-- Event Date -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Date</label>
-                <input [(ngModel)]="eventObj.eventDate" name="eventDate" type="date"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Date <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="eventObj.eventDate" name="eventDate" type="date" #eventDate="ngModel" required
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + ((eventDate.invalid && eventDate.touched) || (eventDate.touched && pastDateError) ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+                    (change)="validateCrossFields()">
+                <div *ngIf="eventDate.invalid && eventDate.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="eventDate.errors?.['required']">Date is required.</span>
+                </div>
+                <div *ngIf="pastDateError && eventDate.touched && !eventDate.errors?.['required']"
+                    class="mt-1 text-xs text-red-400">
+                    Date cannot be in the past.
+                </div>
             </div>
+
+            <!-- Status -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Status</label>
-                <select [(ngModel)]="eventObj.status" name="status"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Status <span
+                        class="text-red-400">*</span></label>
+                <select [(ngModel)]="eventObj.status" name="status" #status="ngModel" required
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + (status.invalid && status.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')">
+                    <option value="">Select Status</option>
                     <option value="PLANNED">PLANNED</option>
                     <option value="LIVE">LIVE</option>
                     <option value="COMPLETED">COMPLETED</option>
                 </select>
+                <div *ngIf="status.invalid && status.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="status.errors?.['required']">Status is required.</span>
+                </div>
             </div>
+
+            <!-- Start Time -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Start Time</label>
-                <input [(ngModel)]="eventObj.startTime" name="startTime" type="time"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Start Time <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="eventObj.startTime" name="startTime" type="time" #startTime="ngModel" required
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + (startTime.invalid && startTime.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+                    (change)="validateCrossFields()">
+                <div *ngIf="startTime.invalid && startTime.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="startTime.errors?.['required']">Start time is required.</span>
+                </div>
             </div>
+
+            <!-- End Time -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">End Time</label>
-                <input [(ngModel)]="eventObj.endTime" name="endTime" type="time"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">End Time <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="eventObj.endTime" name="endTime" type="time" #endTime="ngModel" required
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + ((endTime.invalid && endTime.touched) || (endTime.touched && endTimeError) ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+                    (change)="validateCrossFields()">
+                <div *ngIf="endTime.invalid && endTime.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="endTime.errors?.['required']">End time is required.</span>
+                </div>
+                <div *ngIf="endTimeError && endTime.touched && !endTime.errors?.['required']"
+                    class="mt-1 text-xs text-red-400">
+                    End time must be after start time.
+                </div>
             </div>
+
+            <!-- Expected Crowd -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Expected Crowd</label>
-                <input [(ngModel)]="eventObj.expectedCrowd" name="expectedCrowd" type="number"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Expected Crowd <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="eventObj.expectedCrowd" name="expectedCrowd" type="number" #expectedCrowd="ngModel"
+                    required min="1"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + ((expectedCrowd.invalid && expectedCrowd.touched) || (expectedCrowd.touched && capacityError) ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+                    (input)="validateCrossFields()">
+                <div *ngIf="expectedCrowd.invalid && expectedCrowd.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="expectedCrowd.errors?.['required']">Expected crowd is required.</span>
+                    <span *ngIf="expectedCrowd.errors?.['min']">Must be at least 1.</span>
+                </div>
             </div>
+
+            <!-- Max Capacity -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Max Capacity</label>
-                <input [(ngModel)]="eventObj.maxCapacity" name="maxCapacity" type="number"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Max Capacity <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="eventObj.maxCapacity" name="maxCapacity" type="number" #maxCapacity="ngModel"
+                    required min="1"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + ((maxCapacity.invalid && maxCapacity.touched) || (maxCapacity.touched && capacityError) ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+                    (input)="validateCrossFields()">
+                <div *ngIf="maxCapacity.invalid && maxCapacity.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="maxCapacity.errors?.['required']">Max capacity is required.</span>
+                    <span *ngIf="maxCapacity.errors?.['min']">Must be at least 1.</span>
+                </div>
+                <div *ngIf="capacityError && maxCapacity.touched && !maxCapacity.errors?.['required'] && !maxCapacity.errors?.['min']"
+                    class="mt-1 text-xs text-red-400">
+                    Max capacity must be &ge; expected crowd.
+                </div>
             </div>
+
+            <!-- Venue -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Venue</label>
-                <select [(ngModel)]="eventObj.venue" name="venue" [compareWith]="compareVenues"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Venue <span
+                        class="text-red-400">*</span></label>
+                <select [(ngModel)]="eventObj.venue" name="venue" [compareWith]="compareVenues" #venue="ngModel"
+                    required
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + (venue.invalid && venue.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')">
                     <option [ngValue]="null">Select Venue</option>
-                    <option *ngFor="let venue of venueList" [ngValue]="venue">
-                        {{ venue.venueName }} - {{ venue.location }}
+                    <option *ngFor="let v of venueList" [ngValue]="v">
+                        {{ v.venueName }} - {{ v.location }}
                     </option>
                 </select>
+                <div *ngIf="venue.invalid && venue.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="venue.errors?.['required']">Please select a venue.</span>
+                </div>
             </div>
-            <div class="mb-4">
+
+            <!-- Monitoring Enabled -->
+            <div class="mb-4 flex items-center">
                 <label class="flex items-center space-x-3">
                     <input [(ngModel)]="eventObj.monitoringEnabled" name="monitoringEnabled" type="checkbox"
                         class="form-checkbox h-5 w-5 text-blue-600 bg-gray-900 border-gray-600 rounded focus:ring-blue-500">
                     <span class="text-gray-300 font-bold text-sm">Monitoring Enabled</span>
                 </label>
             </div>
+        </div>
+
+        <!-- Cross-field error banner -->
+        <div *ngIf="crossFieldErrors.length > 0 && formSubmitAttempted"
+            class="mt-4 rounded border border-red-500/40 bg-red-900/20 p-3">
+            <p *ngFor="let err of crossFieldErrors" class="text-xs text-red-400">⚠ {{ err }}</p>
         </div>
 
         <div class="flex justify-end gap-4 mt-8 pt-4 border-t border-white/10">
@@ -74,7 +165,7 @@
             </button>
             <button type="submit"
                 class="rounded bg-blue-600 px-6 py-2 font-bold text-white hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30">
-                Save Event
+                {{ eventData ? 'Update Event' : 'Save Event' }}
             </button>
         </div>
     </form>

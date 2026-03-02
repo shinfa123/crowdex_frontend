@@ -6,61 +6,131 @@
     class="relative z-10 w-full max-w-md rounded-lg bg-black/50 backdrop-blur-md p-8 shadow-2xl border border-white/10 my-8">
     <h2 class="mb-2 text-center text-3xl font-bold text-white tracking-widest">CROWDEX</h2>
     <h3 class="mb-6 text-center text-xl font-semibold text-gray-300">Sign Up</h3>
-    <form (ngSubmit)="onSignup()">
+
+    <form #signupForm="ngForm" (ngSubmit)="onSignup(signupForm)" novalidate>
+
+      <!-- Name -->
       <div class="mb-4">
-        <label class="mb-2 block text-sm font-bold text-gray-300" for="name">Name</label>
-        <input [(ngModel)]="signupObj.name" name="name"
-          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="name">Name <span
+            class="text-red-400">*</span></label>
+        <input [(ngModel)]="signupObj.name" name="name" #name="ngModel" required minlength="2" maxlength="80"
+          [class]="'focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none transition-colors ' + (name.invalid && name.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
           id="name" type="text" placeholder="Full Name">
+        <div *ngIf="name.invalid && name.touched" class="mt-1 text-xs text-red-400">
+          <span *ngIf="name.errors?.['required']">Name is required.</span>
+          <span *ngIf="name.errors?.['minlength']">Minimum 2 characters required.</span>
+          <span *ngIf="name.errors?.['maxlength']">Maximum 80 characters allowed.</span>
+        </div>
       </div>
+
+      <!-- Role -->
       <div class="mb-4">
-        <label class="mb-2 block text-sm font-bold text-gray-300" for="role">Role</label>
-        <select [(ngModel)]="signupObj.role" name="role"
-          class="focus:shadow-outline w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white shadow focus:outline-none focus:border-blue-500 transition-colors"
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="role">Role <span
+            class="text-red-400">*</span></label>
+        <select [(ngModel)]="signupObj.role" name="role" #role="ngModel" required
+          [class]="'focus:shadow-outline w-full rounded bg-gray-900/50 border px-3 py-2 leading-tight text-white shadow focus:outline-none transition-colors ' + (role.invalid && role.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
           id="role">
+          <option value="" class="text-black">Select Role</option>
           <option [value]="1" class="text-black">Admin</option>
           <option [value]="2" class="text-black">Event Organizer</option>
           <option [value]="3" class="text-black">Security Personnel</option>
         </select>
+        <div *ngIf="role.invalid && role.touched" class="mt-1 text-xs text-red-400">
+          <span *ngIf="role.errors?.['required']">Please select a role.</span>
+        </div>
       </div>
+
+      <!-- Age & Place -->
       <div class="mb-4 flex gap-4">
         <div class="w-1/2">
-          <label class="mb-2 block text-sm font-bold text-gray-300" for="age">Age</label>
-          <input [(ngModel)]="signupObj.age" name="age"
-            class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
-            id="age" type="text" placeholder="Age">
+          <label class="mb-2 block text-sm font-bold text-gray-300" for="age">Age <span
+              class="text-red-400">*</span></label>
+          <input [(ngModel)]="signupObj.age" name="age" #age="ngModel" required min="1" max="120" pattern="^[0-9]+$"
+            [class]="'focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none transition-colors ' + (age.invalid && age.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+            id="age" type="number" placeholder="Age">
+          <div *ngIf="age.invalid && age.touched" class="mt-1 text-xs text-red-400">
+            <span *ngIf="age.errors?.['required']">Age is required.</span>
+            <span *ngIf="age.errors?.['min']">Must be at least 1.</span>
+            <span *ngIf="age.errors?.['max']">Must be at most 120.</span>
+            <span *ngIf="age.errors?.['pattern']">Enter a valid age.</span>
+          </div>
         </div>
         <div class="w-1/2">
-          <label class="mb-2 block text-sm font-bold text-gray-300" for="place">Place</label>
-          <input [(ngModel)]="signupObj.place" name="place"
-            class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+          <label class="mb-2 block text-sm font-bold text-gray-300" for="place">Place <span
+              class="text-red-400">*</span></label>
+          <input [(ngModel)]="signupObj.place" name="place" #place="ngModel" required minlength="2" maxlength="100"
+            [class]="'focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none transition-colors ' + (place.invalid && place.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
             id="place" type="text" placeholder="Place">
+          <div *ngIf="place.invalid && place.touched" class="mt-1 text-xs text-red-400">
+            <span *ngIf="place.errors?.['required']">Place is required.</span>
+            <span *ngIf="place.errors?.['minlength']">Minimum 2 characters.</span>
+          </div>
         </div>
       </div>
+
+      <!-- Phone No -->
       <div class="mb-4">
-        <label class="mb-2 block text-sm font-bold text-gray-300" for="phoneno">Phone No</label>
-        <input [(ngModel)]="signupObj.phoneno" name="phoneno"
-          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
-          id="phoneno" type="text" placeholder="Phone Number">
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="phoneno">Phone No <span
+            class="text-red-400">*</span></label>
+        <input [(ngModel)]="signupObj.phoneno" name="phoneno" #phoneno="ngModel" required pattern="^[6-9][0-9]{9}$"
+          [class]="'focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none transition-colors ' + (phoneno.invalid && phoneno.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+          id="phoneno" type="text" placeholder="10-digit Phone Number" maxlength="10">
+        <div *ngIf="phoneno.invalid && phoneno.touched" class="mt-1 text-xs text-red-400">
+          <span *ngIf="phoneno.errors?.['required']">Phone number is required.</span>
+          <span *ngIf="phoneno.errors?.['pattern']">Enter a valid 10-digit phone number.</span>
+        </div>
       </div>
+
+      <!-- Email -->
       <div class="mb-4">
-        <label class="mb-2 block text-sm font-bold text-gray-300" for="email">Email</label>
-        <input [(ngModel)]="signupObj.email" name="email"
-          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="email">Email <span
+            class="text-red-400">*</span></label>
+        <input [(ngModel)]="signupObj.email" name="email" #email="ngModel" required email
+          [class]="'focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none transition-colors ' + (email.invalid && email.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
           id="email" type="email" placeholder="Email Address">
+        <div *ngIf="email.invalid && email.touched" class="mt-1 text-xs text-red-400">
+          <span *ngIf="email.errors?.['required']">Email is required.</span>
+          <span *ngIf="email.errors?.['email']">Enter a valid email address.</span>
+        </div>
       </div>
+
+      <!-- Username -->
       <div class="mb-4">
-        <label class="mb-2 block text-sm font-bold text-gray-300" for="username">Username</label>
-        <input [(ngModel)]="signupObj.userName" name="username"
-          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="username">Username <span
+            class="text-red-400">*</span></label>
+        <input [(ngModel)]="signupObj.userName" name="username" #userName="ngModel" required minlength="3"
+          maxlength="30" pattern="^[a-zA-Z0-9_]+$"
+          [class]="'focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none transition-colors ' + (userName.invalid && userName.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
           id="username" type="text" placeholder="Username">
+        <div *ngIf="userName.invalid && userName.touched" class="mt-1 text-xs text-red-400">
+          <span *ngIf="userName.errors?.['required']">Username is required.</span>
+          <span *ngIf="userName.errors?.['minlength']">Minimum 3 characters required.</span>
+          <span *ngIf="userName.errors?.['maxlength']">Maximum 30 characters allowed.</span>
+          <span *ngIf="userName.errors?.['pattern']">Only letters, numbers and underscores allowed.</span>
+        </div>
       </div>
+
+      <!-- Password -->
       <div class="mb-6">
-        <label class="mb-2 block text-sm font-bold text-gray-300" for="password">Password</label>
-        <input [(ngModel)]="signupObj.password" name="password"
-          class="focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border border-gray-600 px-3 py-2 leading-tight text-white placeholder-gray-500 shadow focus:outline-none focus:border-blue-500 transition-colors"
-          id="password" type="password" placeholder="******************">
+        <label class="mb-2 block text-sm font-bold text-gray-300" for="password">Password <span
+            class="text-red-400">*</span></label>
+        <div class="relative">
+          <input [(ngModel)]="signupObj.password" name="password" #password="ngModel" required minlength="6"
+            maxlength="50"
+            [class]="'focus:shadow-outline w-full appearance-none rounded bg-gray-900/50 border px-3 py-2 pr-10 leading-tight text-white placeholder-gray-500 shadow focus:outline-none transition-colors ' + (password.invalid && password.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+            id="password" [type]="showPassword ? 'text' : 'password'" placeholder="******************">
+          <button type="button" (click)="togglePassword()"
+            class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-white transition-colors"
+            tabindex="-1">
+            <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <div *ngIf="password.invalid && password.touched" class="mt-1 text-xs text-red-400">
+          <span *ngIf="password.errors?.['required']">Password is required.</span>
+          <span *ngIf="password.errors?.['minlength']">Minimum 6 characters required.</span>
+        </div>
       </div>
+
       <div class="flex items-center justify-between">
         <button
           class="focus:shadow-outline w-full rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700 focus:outline-none transition-colors shadow-lg shadow-blue-600/30"

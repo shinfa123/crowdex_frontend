@@ -1,39 +1,79 @@
 <div class="h-full overflow-y-auto rounded-lg shadow-xl border border-white/10 bg-black/40 backdrop-blur-sm p-6">
-    <h2 class="mb-6 text-2xl font-bold text-white">Create New Venue</h2>
-    <form (ngSubmit)="onCreate()">
+    <h2 class="mb-6 text-2xl font-bold text-white">{{ venueData ? 'Edit Venue' : 'Create New Venue' }}</h2>
+    <form #venueForm="ngForm" (ngSubmit)="onCreate(venueForm)" novalidate>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Venue Name -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Venue Name</label>
-                <input [(ngModel)]="venueObj.venueName" name="venueName" type="text"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500 placeholder-gray-500"
-                    placeholder="Stadium A" required>
+                <label class="mb-2 block text-sm font-bold text-gray-300">Venue Name <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="venueObj.venueName" name="venueName" type="text" #venueName="ngModel" required
+                    minlength="2" maxlength="100"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none placeholder-gray-500 ' + (venueName.invalid && venueName.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
+                    placeholder="Stadium A">
+                <div *ngIf="venueName.invalid && venueName.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="venueName.errors?.['required']">Venue name is required.</span>
+                    <span *ngIf="venueName.errors?.['minlength']">Minimum 2 characters required.</span>
+                    <span *ngIf="venueName.errors?.['maxlength']">Maximum 100 characters allowed.</span>
+                </div>
             </div>
+
+            <!-- Location -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Location</label>
-                <input [(ngModel)]="venueObj.location" name="location" type="text"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                <label class="mb-2 block text-sm font-bold text-gray-300">Location <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="venueObj.location" name="location" type="text" #location="ngModel" required
+                    minlength="2" maxlength="150"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none placeholder-gray-500 ' + (location.invalid && location.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
                     placeholder="New York, NY">
+                <div *ngIf="location.invalid && location.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="location.errors?.['required']">Location is required.</span>
+                    <span *ngIf="location.errors?.['minlength']">Minimum 2 characters required.</span>
+                    <span *ngIf="location.errors?.['maxlength']">Maximum 150 characters allowed.</span>
+                </div>
             </div>
+
+            <!-- Number of Gates -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Total Capacity</label>
-                <input [(ngModel)]="venueObj.totalCapacity" name="totalCapacity" type="number"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Number of Gates <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="venueObj.numberOfGates" name="numberOfGates" type="number" #numberOfGates="ngModel"
+                    required min="1" max="100"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + (numberOfGates.invalid && numberOfGates.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')">
+                <div *ngIf="numberOfGates.invalid && numberOfGates.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="numberOfGates.errors?.['required']">Number of gates is required.</span>
+                    <span *ngIf="numberOfGates.errors?.['min']">Must be at least 1.</span>
+                    <span *ngIf="numberOfGates.errors?.['max']">Cannot exceed 100 gates.</span>
+                </div>
             </div>
+
+            <!-- Length -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Number of Gates</label>
-                <input [(ngModel)]="venueObj.numberOfGates" name="numberOfGates" type="number"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Length (meters) <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="venueObj.length" name="length" type="number" step="0.01" #length="ngModel" required
+                    min="1"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + (length.invalid && length.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')">
+                <div *ngIf="length.invalid && length.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="length.errors?.['required']">Length is required.</span>
+                    <span *ngIf="length.errors?.['min']">Must be at least 1 meter.</span>
+                </div>
             </div>
+
+            <!-- Width -->
             <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Length (meters)</label>
-                <input [(ngModel)]="venueObj.length" name="length" type="number" step="0.01"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Width (meters) <span
+                        class="text-red-400">*</span></label>
+                <input [(ngModel)]="venueObj.width" name="width" type="number" step="0.01" #width="ngModel" required
+                    min="1"
+                    [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + (width.invalid && width.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')">
+                <div *ngIf="width.invalid && width.touched" class="mt-1 text-xs text-red-400">
+                    <span *ngIf="width.errors?.['required']">Width is required.</span>
+                    <span *ngIf="width.errors?.['min']">Must be at least 1 meter.</span>
+                </div>
             </div>
-            <div class="mb-4">
-                <label class="mb-2 block text-sm font-bold text-gray-300">Width (meters)</label>
-                <input [(ngModel)]="venueObj.width" name="width" type="number" step="0.01"
-                    class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500">
-            </div>
+
+            <!-- Active -->
             <div class="mb-4 flex items-center">
                 <label class="flex items-center space-x-3 cursor-pointer">
                     <input [(ngModel)]="venueObj.active" name="active" type="checkbox"
@@ -47,11 +87,12 @@
         <div class="mt-6 border-t border-white/10 pt-6">
             <h3 class="text-lg font-bold text-white mb-4">
                 <i class="fas fa-map-marker-alt mr-2"></i>
-                Location Coordinates
+                Location Coordinates <span class="text-red-400 text-sm font-normal">(required — click map to set)</span>
             </h3>
 
             <!-- Leaflet Map -->
-            <div class="mb-6 rounded-lg overflow-hidden border border-gray-600 shadow-xl">
+            <div class="mb-6 rounded-lg overflow-hidden border border-gray-600 shadow-xl"
+                [class.border-red-500]="coordinatesError && formSubmitAttempted">
                 <div id="venue-map" style="height: 400px; width: 100%;"></div>
             </div>
 
@@ -69,18 +110,30 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="mb-4">
-                    <label class="mb-2 block text-sm font-bold text-gray-300">Latitude</label>
+                    <label class="mb-2 block text-sm font-bold text-gray-300">Latitude <span
+                            class="text-red-400">*</span></label>
                     <input [(ngModel)]="venueObj.latitude" name="latitude" type="number" step="0.000001"
-                        (change)="updateMapFromCoordinates()"
-                        class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                        #latitude="ngModel" required min="-90" max="90" (change)="updateMapFromCoordinates()"
+                        [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + (latitude.invalid && latitude.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
                         placeholder="e.g., 40.7128">
+                    <div *ngIf="latitude.invalid && latitude.touched" class="mt-1 text-xs text-red-400">
+                        <span *ngIf="latitude.errors?.['required']">Latitude is required.</span>
+                        <span *ngIf="latitude.errors?.['min'] || latitude.errors?.['max']">Must be between -90 and
+                            90.</span>
+                    </div>
                 </div>
                 <div class="mb-4">
-                    <label class="mb-2 block text-sm font-bold text-gray-300">Longitude</label>
+                    <label class="mb-2 block text-sm font-bold text-gray-300">Longitude <span
+                            class="text-red-400">*</span></label>
                     <input [(ngModel)]="venueObj.longitude" name="longitude" type="number" step="0.000001"
-                        (change)="updateMapFromCoordinates()"
-                        class="w-full rounded bg-gray-900/50 border border-gray-600 px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                        #longitude="ngModel" required min="-180" max="180" (change)="updateMapFromCoordinates()"
+                        [class]="'w-full rounded bg-gray-900/50 border px-3 py-2 text-white focus:outline-none ' + (longitude.invalid && longitude.touched ? 'border-red-500 focus:border-red-500' : 'border-gray-600 focus:border-blue-500')"
                         placeholder="e.g., -74.0060">
+                    <div *ngIf="longitude.invalid && longitude.touched" class="mt-1 text-xs text-red-400">
+                        <span *ngIf="longitude.errors?.['required']">Longitude is required.</span>
+                        <span *ngIf="longitude.errors?.['min'] || longitude.errors?.['max']">Must be between -180 and
+                            180.</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -92,7 +145,7 @@
             </button>
             <button type="submit"
                 class="rounded bg-blue-600 px-6 py-2 font-bold text-white hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30">
-                Save Venue
+                {{ venueData ? 'Update Venue' : 'Save Venue' }}
             </button>
         </div>
     </form>

@@ -1,0 +1,292 @@
+<div class="min-h-screen bg-cover bg-center text-white" style="background-image: url('assets/background.png');">
+  <!-- Overlay for better readability -->
+  <div class="fixed inset-0 bg-black/80 pointer-events-none z-0"></div>
+
+  <div class="relative z-10 p-8 max-w-6xl mx-auto min-h-screen flex flex-col">
+    <header class="mb-8 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button (click)="goBack()"
+          class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors bg-white/5 px-4 py-2 rounded-lg backdrop-blur-md border border-white/10 hover:bg-white/10">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+        <h2 class="text-3xl font-bold text-white ml-4">Event Details</h2>
+      </div>
+    </header>
+
+    <div *ngIf="event" class="grid grid-cols-1 lg:grid-cols-3 gap-8 flex-1">
+      <!-- Left Column: Details -->
+      <div class="lg:col-span-1 space-y-6">
+        <div class="rounded-xl border border-white/10 bg-black/40 backdrop-blur-md p-6 shadow-xl">
+          <h3 class="text-2xl font-bold text-white mb-2">{{ event.eventName }}</h3>
+          <p
+            class="inline-block px-3 py-1 mb-6 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-900/50 border border-blue-500/30 text-blue-300">
+            {{ event.eventType }}
+          </p>
+
+          <div class="space-y-4">
+            <div class="flex items-start gap-4">
+              <div class="mt-1 p-2 rounded-lg bg-white/5 border border-white/10">
+                <i class="fas fa-map-marker-alt w-5 text-center text-gray-400"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-400 font-medium">Venue</p>
+                <p class="text-white">{{ event.venue?.venueName || 'N/A' }}</p>
+                <p class="text-sm text-gray-400 mt-1">{{ event.venue?.location || 'Location Not Provided' }}</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="mt-1 p-2 rounded-lg bg-white/5 border border-white/10">
+                <i class="fas fa-clock w-5 text-center text-gray-400"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-400 font-medium">Time</p>
+                <p class="text-white">Start: {{ event.startTime }}</p>
+                <p class="text-white">End: {{ event.endTime }}</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="mt-1 p-2 rounded-lg bg-white/5 border border-white/10">
+                <i class="fas fa-users w-5 text-center text-gray-400"></i>
+              </div>
+              <div class="w-full">
+                <p class="text-sm text-gray-400 font-medium mb-1">Attendance</p>
+                <div class="flex justify-between items-end mb-2">
+                  <span class="text-2xl font-bold text-white">{{ event.expectedCrowd }}</span>
+                  <span class="text-sm text-gray-400">/ {{ event.maxCapacity }} max</span>
+                </div>
+                <div class="w-full bg-gray-800 rounded-full h-2">
+                  <div class="h-2 rounded-full bg-blue-500"
+                    [style.width.%]="(event.expectedCrowd/event.maxCapacity) * 100">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="mt-1 p-2 rounded-lg bg-white/5 border border-white/10">
+                <i class="fas fa-info-circle w-5 text-center text-gray-400"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-400 font-medium">Status</p>
+                <p class="text-white"> {{ event.status }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Visuals & Analysis -->
+      <div class="lg:col-span-2 flex flex-col space-y-6">
+        <div class="rounded-xl border border-white/10 bg-black/40 backdrop-blur-md p-6 shadow-xl flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-6 border-b border-white/10 pb-4">
+            <h3 class="text-xl font-bold text-white flex items-center gap-3">
+              <i class="fas fa-camera text-blue-400"></i> Camera Visuals & Analysis
+            </h3>
+
+            <button (click)="triggerFileInput()" [disabled]="isUploading"
+              class="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white px-5 py-2.5 rounded-lg font-semibold shadow-lg shadow-blue-500/30 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fas" [ngClass]="isUploading ? 'fa-spinner fa-spin' : 'fa-upload'"></i>
+              {{ isUploading ? 'Analyzing...' : 'Upload Visual' }}
+            </button>
+            <input type="file" id="cameraVisualsInput" class="hidden" accept="image/*,video/*"
+              (change)="onFileSelected($event)">
+          </div>
+
+          <!-- Empty State -->
+          <div *ngIf="!annotatedImage && !isUploading && !uploadError"
+            class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-white/10 rounded-xl bg-black/20 p-12 text-center min-h-[400px]">
+            <div class="w-20 h-20 rounded-full bg-blue-500/10 flex items-center justify-center mb-6">
+              <i class="fas fa-image text-4xl text-blue-400/50"></i>
+            </div>
+            <h4 class="text-xl text-gray-300 font-semibold mb-2">No Visuals Uploaded</h4>
+            <p class="text-gray-500 max-w-md">Upload a camera feed image or video snippet to run crowd detection and
+              density analysis.</p>
+          </div>
+
+          <!-- Loading State -->
+          <div *ngIf="isUploading"
+            class="flex-1 flex flex-col items-center justify-center border border-white/5 rounded-xl bg-black/20 p-12 text-center min-h-[400px]">
+            <div class="relative w-24 h-24 mb-8">
+              <div class="absolute inset-0 border-t-2 border-blue-500 border-solid rounded-full animate-spin"></div>
+              <div class="absolute inset-2 border-r-2 border-purple-500 border-solid rounded-full animate-spin"
+                style="animation-direction: reverse; animation-duration: 1.5s;"></div>
+              <i
+                class="fas fa-brain absolute inset-0 flex items-center justify-center text-2xl text-white/50 animate-pulse"></i>
+            </div>
+            <h4 class="text-xl text-white font-semibold mb-2 animate-pulse">Running YOLOv8 Analysis</h4>
+            <p class="text-blue-400/80 text-sm tracking-widest uppercase">Detecting patterns and density...</p>
+          </div>
+
+          <!-- Error State -->
+          <div *ngIf="uploadError"
+            class="flex-1 flex flex-col items-center justify-center border border-red-500/20 rounded-xl bg-red-500/5 p-12 text-center min-h-[400px]">
+            <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mb-4 text-red-400">
+              <i class="fas fa-exclamation-triangle text-2xl"></i>
+            </div>
+            <h4 class="text-lg text-red-400 font-semibold mb-2">Analysis Failed</h4>
+            <p class="text-red-400/70 text-sm">{{ uploadError }}</p>
+          </div>
+
+          <!-- Success State (Analysis Results) -->
+          <div *ngIf="analysisResults && !isUploading"
+            class="flex flex-col h-full space-y-8 items-center p-8 bg-black/20 rounded-xl border border-white/5 flex-1 min-h-[400px]">
+
+            <!-- Annotated Image Display -->
+            <div *ngIf="annotatedImage"
+              class="relative rounded-xl overflow-hidden border border-white/20 bg-black/60 group w-full">
+              <img [src]="'data:image/jpeg;base64,' + annotatedImage" alt="Annotated Crowd Analysis"
+                class="w-full h-auto max-h-[500px] object-contain" />
+
+              <div
+                class="absolute top-4 left-4 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 flex items-center gap-2">
+                <span class="relative flex h-2.5 w-2.5">
+                  <span
+                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                </span>
+                <span class="text-xs font-bold text-white tracking-wider uppercase">Live Processed</span>
+              </div>
+            </div>
+
+            <!-- Analysis Metrics & Actions -->
+            <div *ngIf="analysisResults" class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full mt-4">
+              <!-- People Count -->
+              <div
+                class="bg-black/30 border border-white/10 rounded-xl p-6 flex flex-col items-center justify-center relative overflow-hidden group">
+                <div
+                  class="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+                <i class="fas fa-users text-blue-400 text-3xl mb-3"></i>
+                <span class="text-5xl font-bold text-white">{{ analysisResults.peopleCount }}</span>
+                <span class="text-sm text-gray-400 uppercase tracking-wider mt-2 font-semibold">Total People Detected</span>
+              </div>
+
+              <!-- Calculate Risk Action -->
+              <div
+                class="bg-black/30 border border-white/10 rounded-xl p-6 flex flex-col items-center justify-center relative overflow-hidden group">
+                <div
+                  class="absolute inset-0 bg-gradient-to-br from-green-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+
+                <i class="fas fa-chart-line text-green-400 text-3xl mb-3"></i>
+                <p class="text-gray-300 mb-4 text-center text-sm px-2">Update the event's actual crowd count and calculate corresponding risk factors based on this analysis.</p>
+
+                <button (click)="calculateRisk()" [disabled]="isCalculatingRisk"
+                  class="group/btn relative inline-flex items-center justify-center px-6 py-2.5 text-sm font-bold text-white transition-all duration-200 bg-blue-600 border border-transparent rounded-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 focus:ring-offset-gray-900 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed w-full max-w-[200px]">
+
+                  <i class="fas" [ngClass]="isCalculatingRisk ? 'fa-spinner fa-spin mr-2' : 'fa-calculator mr-2'"></i>
+                  {{ isCalculatingRisk ? 'Updating...' : 'Calculate Risk with AI' }}
+
+                  <div
+                    class="absolute inset-0 h-full w-full rounded-full border border-white/20 scale-105 opacity-0 group-hover/btn:opacity-100 transition-all duration-300">
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Risk Dashboard (Appears After Calculation) -->
+            <div *ngIf="showRiskDashboard" class="w-full mt-8 animate-fade-in-up">
+              <div class="bg-black/40 border-2 rounded-2xl p-6 transition-colors duration-500 relative overflow-hidden"
+                [ngClass]="{
+                  'border-green-500/50 shadow-[0_0_30px_rgba(34,197,94,0.15)]': calculatedRiskLevel === 'Green',
+                  'border-yellow-500/50 shadow-[0_0_30px_rgba(234,179,8,0.15)]': calculatedRiskLevel === 'Yellow',
+                  'border-red-500/50 shadow-[0_0_30px_rgba(239,68,68,0.15)]': calculatedRiskLevel === 'Red'
+                }">
+
+                <!-- Background Glow -->
+                <div class="absolute inset-0 opacity-10 blur-3xl transition-colors duration-500" [ngClass]="{
+                    'bg-green-500': calculatedRiskLevel === 'Green',
+                    'bg-yellow-500': calculatedRiskLevel === 'Yellow',
+                    'bg-red-500': calculatedRiskLevel === 'Red'
+                  }"></div>
+
+                <div class="relative z-10 flex flex-col items-center w-full">
+
+                  <!-- The Radial Donut Gauge -->
+                  <div class="w-full flex justify-center mt-4 mb-10 relative">
+                    <div class="relative w-64 h-64 flex items-center justify-center">
+                      <!-- Background Empty Track -->
+                      <svg class="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" stroke="rgba(255, 255, 255, 0.05)" stroke-width="12" fill="none"
+                          stroke-linecap="round"></circle>
+
+                        <!-- Dynamic Progress Arc -->
+                        <circle cx="50" cy="50" r="40" [style.stroke-dasharray]="251.2"
+                          [style.stroke-dashoffset]="251.2 - (251.2 * ((calculatedRiskScore! * 100) > 100 ? 100 : (calculatedRiskScore! * 100)) / 100)"
+                          stroke-width="12" fill="none" stroke-linecap="round"
+                          class="transition-all duration-1000 ease-out drop-shadow-lg" [ngClass]="{
+                                  'stroke-green-500': calculatedRiskLevel === 'Green',
+                                  'stroke-yellow-500': calculatedRiskLevel === 'Yellow',
+                                  'stroke-red-500': calculatedRiskLevel === 'Red'
+                                }">
+                        </circle>
+                      </svg>
+
+                      <!-- Center Percentage Reading -->
+                      <div class="relative flex flex-col items-center justify-center z-10 w-full h-full">
+                        <span class="text-xs text-gray-400 font-bold uppercase tracking-widest mb-1">Capacity</span>
+                        <span class="text-6xl font-black tabular-nums tracking-tighter transition-colors duration-500"
+                          [ngClass]="{
+                               'text-green-400': calculatedRiskLevel === 'Green',
+                               'text-yellow-400': calculatedRiskLevel === 'Yellow',
+                               'text-red-400': calculatedRiskLevel === 'Red'
+                             }">
+                          {{ (calculatedRiskScore! * 100) | number:'1.0-1' }}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Overflow Danger Indicators (Renders if capacity is > 100%) -->
+                    <div *ngIf="(calculatedRiskScore! * 100) > 100"
+                      class="absolute -bottom-10 left-1/2 transform -translate-x-1/2 p-3 px-6 border border-red-500/50 bg-red-500/20 rounded-full flex items-center justify-center gap-3 animate-pulse shadow-[0_0_20px_rgba(239,68,68,0.4)] whitespace-nowrap z-20">
+                      <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+                      <span class="text-sm text-white font-bold tracking-widest uppercase">
+                        +{{ ((calculatedRiskScore! * 100) - 100) | number:'1.0-1' }}% Over Capacity!
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Status Banner -->
+                  <div class="w-full max-w-2xl text-center p-4 rounded-xl border transition-all duration-500 shadow-xl"
+                    [ngClass]="{
+                         'bg-green-500/10 border-green-500/30': calculatedRiskLevel === 'Green',
+                         'bg-yellow-500/10 border-yellow-500/30': calculatedRiskLevel === 'Yellow',
+                         'bg-red-500/10 border-red-500/30': calculatedRiskLevel === 'Red'
+                       }">
+
+                    <h4 class="text-2xl font-bold flex items-center justify-center gap-3 transition-colors duration-500"
+                      [ngClass]="{
+                        'text-green-400': calculatedRiskLevel === 'Green',
+                        'text-yellow-400': calculatedRiskLevel === 'Yellow',
+                        'text-red-400': calculatedRiskLevel === 'Red'
+                      }">
+                      <i class="fas" [ngClass]="{
+                        'fa-check-circle': calculatedRiskLevel === 'Green',
+                        'fa-exclamation-circle': calculatedRiskLevel === 'Yellow',
+                        'fa-exclamation-triangle': calculatedRiskLevel === 'Red'
+                      }"></i>
+                      {{ calculatedRiskLevel === 'Green' ? 'SAFE STATUS' :
+                      calculatedRiskLevel === 'Yellow' ? 'WARNING STATUS' : 'DANGER: PANIC RISK' }}
+                    </h4>
+
+                    <p class="text-gray-300 mt-2 font-medium">
+                      {{ calculatedRiskLevel === 'Green' ? 'The venue is operating at a comfortable and safe density
+                      level.' :
+                      calculatedRiskLevel === 'Yellow' ? 'Capacity is nearing its limit. Active monitoring is highly
+                      recommended.' :
+                      'Safe capacity has been exceeded! High overcrowding detected. Immediate intervention is required.'
+                      }}
+                    </p>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { UserRole, UserRoleLabel } from '../models/user-role.enum';
 
 @Injectable({
     providedIn: 'root'
@@ -43,6 +44,7 @@ export class AuthService {
         return this.http.get(`${this.apiUrl}/events/status/${status}`);
     }
 
+    // ── Token ────────────────────────────────────────────────────────────────
     setToken(token: string) {
         localStorage.setItem('jwtToken', token);
     }
@@ -53,5 +55,29 @@ export class AuthService {
 
     clearToken() {
         localStorage.removeItem('jwtToken');
+    }
+
+    // ── User Session Info ─────────────────────────────────────────────────────
+    setUserInfo(username: string, role: number) {
+        localStorage.setItem('username', username);
+        localStorage.setItem('userRole', String(role));
+    }
+
+    getUsername(): string {
+        return localStorage.getItem('username') || 'User';
+    }
+
+    getUserRole(): number {
+        return Number(localStorage.getItem('userRole')) || UserRole.Admin;
+    }
+
+    getUserRoleLabel(): string {
+        const role = this.getUserRole() as UserRole;
+        return UserRoleLabel[role] || 'Unknown';
+    }
+
+    clearUserInfo() {
+        localStorage.removeItem('username');
+        localStorage.removeItem('userRole');
     }
 }
