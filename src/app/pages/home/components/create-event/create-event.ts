@@ -17,6 +17,7 @@ export class CreateEvent implements OnInit {
     @Input() eventData: any = null;
 
     venueList: any[] = [];
+    userList: any[] = [];
 
     eventObj: any = {
         eventName: '',
@@ -28,7 +29,8 @@ export class CreateEvent implements OnInit {
         maxCapacity: null,
         monitoringEnabled: false,
         venue: null,
-        status: ''
+        status: '',
+        userIds: []
     };
 
     // Cross-field error flags
@@ -60,7 +62,40 @@ export class CreateEvent implements OnInit {
         // If editing, populate form
         if (this.eventData) {
             this.eventObj = { ...this.eventData };
+            if (!this.eventObj.userIds) {
+                this.eventObj.userIds = [];
+            }
             this.cdr.detectChanges();
+        }
+
+        // Fetch users for assignment
+        this.authService.getAdminUsers().subscribe({
+            next: (res: any) => {
+                console.log('User List for Event:', res);
+                if (Array.isArray(res)) {
+                    this.userList = res;
+                } else if (res && res.data && Array.isArray(res.data)) {
+                    this.userList = res.data;
+                } else {
+                    this.userList = [];
+                }
+                this.cdr.detectChanges();
+            },
+            error: (err: any) => {
+                console.error('Error fetching users:', err);
+            }
+        });
+    }
+
+    toggleUserSelection(userId: any) {
+        if (!this.eventObj.userIds) {
+            this.eventObj.userIds = [];
+        }
+        const idx = this.eventObj.userIds.indexOf(userId);
+        if (idx > -1) {
+            this.eventObj.userIds.splice(idx, 1);
+        } else {
+            this.eventObj.userIds.push(userId);
         }
     }
 
@@ -118,7 +153,15 @@ export class CreateEvent implements OnInit {
             return;
         }
 
-        console.log('Saving event with venue:', this.eventObj);
+        // Ensure userIds is passing correctly
+        if (!this.eventObj.userIds) {
+            this.eventObj.userIds = [];
+        }
+
+        // Keep only valid numbers
+        this.eventObj.userIds = this.eventObj.userIds.filter((id: any) => id != null).map(Number);
+
+        console.log('Saving event with venue and users:', this.eventObj);
         this.authService.createEvent(this.eventObj).subscribe({
             next: (res: any) => {
                 alert('Event Saved Successfully');

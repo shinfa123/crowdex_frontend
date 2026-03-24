@@ -19,23 +19,39 @@ export class UserManagement implements OnInit {
   isCreate = false;
   selectedUser: any = {};
   formErrors: any = {};
+  showPassword = false;
+  currentUsername: string = '';
 
   ngOnInit() {
+    this.currentUsername = this.authService.getUsername();
     this.getAllUsers();
+  }
+
+  get isCurrentUser(): boolean {
+    if (!this.selectedUser || !this.selectedUser.userName || !this.currentUsername) return false;
+    return this.selectedUser.userName.toLowerCase() === this.currentUsername.toLowerCase();
   }
 
   getAllUsers() {
     this.authService.getAdminUsers().subscribe({
       next: (res: any) => {
         console.log('User List API Response:', res);
+        let list = [];
         if (Array.isArray(res)) {
-          this.userList = res;
+          list = res;
         } else if (res && res.data && Array.isArray(res.data)) {
-          this.userList = res.data;
+          list = res.data;
         } else {
           console.warn('Unexpected response format:', res);
-          this.userList = [];
         }
+
+        // Filter out the currently logged-in user
+        if (this.currentUsername && list.length > 0) {
+          this.userList = list.filter((u: any) => u.userName?.toLowerCase() !== this.currentUsername.toLowerCase());
+        } else {
+          this.userList = list;
+        }
+
         this.cd.detectChanges();
       },
       error: (err: any) => {
@@ -50,7 +66,23 @@ export class UserManagement implements OnInit {
     this.selectedUser.isActive = !!this.selectedUser.isActive;
     this.isCreate = false;
     this.formErrors = {};
+    this.showPassword = false;
     this.isModalOpen = true;
+  }
+
+  onDelete(user: any) {
+    if (confirm(`Are you sure you want to delete user: ${user.name}?`)) {
+      this.authService.deleteUser(user.id).subscribe({
+        next: (res: any) => {
+          alert('User deleted successfully.');
+          this.getAllUsers(); // Refresh list
+        },
+        error: (err: any) => {
+          console.error('Error deleting user:', err);
+          alert('Failed to delete user. Please try again.');
+        }
+      });
+    }
   }
 
   onCreate() {
@@ -70,6 +102,7 @@ export class UserManagement implements OnInit {
     };
     this.isCreate = true;
     this.formErrors = {};
+    this.showPassword = false;
     this.isModalOpen = true;
   }
 
@@ -77,6 +110,7 @@ export class UserManagement implements OnInit {
     this.isModalOpen = false;
     this.selectedUser = {};
     this.formErrors = {};
+    this.showPassword = false;
   }
 
   validateForm(): boolean {

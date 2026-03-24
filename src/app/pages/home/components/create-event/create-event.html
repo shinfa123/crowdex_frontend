@@ -142,6 +142,26 @@
                 </div>
             </div>
 
+            <!-- Assign Users -->
+            <div class="mb-4 col-span-1 md:col-span-2">
+                <label class="mb-2 block text-sm font-bold text-gray-300">Assign Users</label>
+                <div class="max-h-48 overflow-y-auto rounded bg-gray-900/50 border border-gray-600 p-3">
+                    <div *ngFor="let user of userList"
+                        class="flex items-center mb-2 hover:bg-white/5 p-1 rounded transition-colors">
+                        <label class="flex items-center cursor-pointer w-full">
+                            <input type="checkbox" [checked]="eventObj.userIds?.includes(user.id)"
+                                (change)="toggleUserSelection(user.id)"
+                                class="form-checkbox h-4 w-4 text-blue-600 bg-gray-800 border-gray-600 rounded focus:ring-blue-500 mr-3">
+                            <span class="text-white text-sm font-medium">{{ user.name }} <span
+                                    class="text-gray-400 text-xs ml-1">({{ user.role === 1 ? 'Admin' : user.role === 2 ?
+                                    'Event Organizer' : user.role === 3 ? 'Security' : 'User' }})</span></span>
+                        </label>
+                    </div>
+                    <div *ngIf="userList.length === 0" class="text-sm text-gray-400 italic">No users available to
+                        assign.</div>
+                </div>
+            </div>
+
             <!-- Monitoring Enabled -->
             <div class="mb-4 flex items-center">
                 <label class="flex items-center space-x-3">

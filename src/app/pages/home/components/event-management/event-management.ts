@@ -50,6 +50,21 @@ export class EventManagement implements OnInit {
         this.showCreateForm = true;
     }
 
+    onDelete(event: any) {
+        if (confirm(`Are you sure you want to delete the event: ${event.eventName}?`)) {
+            this.authService.deleteEvent(event.id).subscribe({
+                next: (res: any) => {
+                    alert('Event deleted successfully.');
+                    this.getAllEvents(); // Refresh list
+                },
+                error: (err: any) => {
+                    console.error('Error deleting event:', err);
+                    alert('Failed to delete event. Please try again.');
+                }
+            });
+        }
+    }
+
     onCancelCreate() {
         this.showCreateForm = false;
         this.selectedEvent = null;

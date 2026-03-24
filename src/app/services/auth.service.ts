@@ -24,12 +24,21 @@ export class AuthService {
         return this.http.get(`${this.apiUrl}/getAdminUserList`);
     }
 
+    deleteUser(id: number): Observable<any> {
+        return this.http.delete(`${this.apiUrl}/events/deleteuser/${id}`, { responseType: 'text' });
+    }
+
     getAllEvents(): Observable<any> {
-        return this.http.get(`${this.apiUrl}/events/getallevents`);
+        const userId = this.getUserId();
+        return this.http.get(`${this.apiUrl}/events/getallevents/${userId}`);
     }
 
     createEvent(data: any): Observable<any> {
         return this.http.post(`${this.apiUrl}/events/create`, data);
+    }
+
+    deleteEvent(eventId: number): Observable<any> {
+        return this.http.delete(`${this.apiUrl}/events/delete/${eventId}`, { responseType: 'text' });
     }
 
     getAllVenue(): Observable<any> {
@@ -40,8 +49,13 @@ export class AuthService {
         return this.http.post(`${this.apiUrl}/venues/create`, data);
     }
 
+    deleteVenue(id: number): Observable<any> {
+        return this.http.delete(`${this.apiUrl}/events/venue/${id}`, { responseType: 'text' });
+    }
+
     getEventsByStatus(status: string): Observable<any> {
-        return this.http.get(`${this.apiUrl}/events/status/${status}`);
+        const userId = this.getUserId();
+        return this.http.get(`${this.apiUrl}/events/status/${userId}/${status}`);
     }
 
     // ── Token ────────────────────────────────────────────────────────────────
@@ -58,9 +72,12 @@ export class AuthService {
     }
 
     // ── User Session Info ─────────────────────────────────────────────────────
-    setUserInfo(username: string, role: number) {
+    setUserInfo(username: string, role: number, userId?: number) {
         localStorage.setItem('username', username);
         localStorage.setItem('userRole', String(role));
+        if (userId) {
+            localStorage.setItem('userId', String(userId));
+        }
     }
 
     getUsername(): string {
@@ -71,6 +88,10 @@ export class AuthService {
         return Number(localStorage.getItem('userRole')) || UserRole.Admin;
     }
 
+    getUserId(): number {
+        return Number(localStorage.getItem('userId')) || 0;
+    }
+
     getUserRoleLabel(): string {
         const role = this.getUserRole() as UserRole;
         return UserRoleLabel[role] || 'Unknown';
@@ -79,5 +100,6 @@ export class AuthService {
     clearUserInfo() {
         localStorage.removeItem('username');
         localStorage.removeItem('userRole');
+        localStorage.removeItem('userId');
     }
 }

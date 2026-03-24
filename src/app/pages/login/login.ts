@@ -42,7 +42,7 @@ export class Login {
         if (res.jwt) {
           this.authService.setToken(res.jwt);
           // Persist username and role for session-wide use
-          this.authService.setUserInfo(this.loginObj.username, res.userRole || 1);
+          this.authService.setUserInfo(this.loginObj.username, res.userRole || 1, res.userId || res.userid);
           console.log('New JWT token stored successfully');
           this.router.navigateByUrl('/home');
         } else {

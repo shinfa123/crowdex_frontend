@@ -51,6 +51,21 @@ export class VenueManagement implements OnInit {
         this.showCreateForm = true;
     }
 
+    onDelete(venue: any) {
+        if (confirm(`Are you sure you want to delete the venue: ${venue.venueName}?`)) {
+            this.authService.deleteVenue(venue.id).subscribe({
+                next: (res: any) => {
+                    alert(res);
+                    this.getAllVenues(); // Refresh list
+                },
+                error: (err: any) => {
+                    console.error('Error deleting venue:', err);
+                    alert('Failed to delete venue. Please try again.');
+                }
+            });
+        }
+    }
+
     onCancelCreate() {
         this.showCreateForm = false;
         this.selectedVenue = null;
