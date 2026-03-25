@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
+import { AlertService } from '../../services/alert.service';
 
 @Component({
   selector: 'app-event-details',
@@ -16,6 +17,7 @@ export class EventDetails implements OnInit {
   http = inject(HttpClient);
   cdr = inject(ChangeDetectorRef);
   authService = inject(AuthService);
+  alertService = inject(AlertService);
 
   event: any;
   annotatedImage: string | null = null;
@@ -25,7 +27,16 @@ export class EventDetails implements OnInit {
   isCalculatingRisk = false;
   showRiskDashboard = false;
 
+  analysisMode: 'density' | 'panic' = 'density';
   analysisResults: any = null;
+
+  switchMode(mode: 'density' | 'panic') {
+    this.analysisMode = mode;
+    this.annotatedImage = null;
+    this.analysisResults = null;
+    this.uploadError = null;
+    this.showRiskDashboard = false;
+  }
   calculatedRiskScore: number | null = null;
   calculatedRiskLevel: 'Green' | 'Yellow' | 'Red' | null = null;
   waffleBlocks: number[] = Array.from({ length: 100 }, (_, i) => i + 1);
@@ -73,16 +84,19 @@ export class EventDetails implements OnInit {
       ? 'http://localhost:8000/analyze-video'
       : 'http://localhost:8000/analyze';
 
+    console.log(`Sending POST request to ${apiUrl}...`);
+
     this.http.post(apiUrl, formData).subscribe({
       next: (response: any) => {
+        console.log('✅ API Response received in Next block:', response);
         this.isUploading = false;
         if (response) {
           this.annotatedImage = response.annotated_image_base64;
           this.analysisResults = {
-            peopleCount: response.people_count,
-            densityScore: response.density_score,
-            movementScore: response.movement_score,
-            riskLevel: response.risk_level
+            peopleCount: response.people_count ?? response.average_people_count ?? 0,
+            densityScore: response.density_score ?? response.average_density_score ?? 0,
+            movementScore: response.movement_score ?? 0,
+            riskLevel: response.risk_level ?? 'Green'
           };
         } else {
           this.uploadError = 'Analysis complete, but no results returned.';
@@ -90,9 +104,9 @@ export class EventDetails implements OnInit {
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.error('Error uploading file for analysis', error);
+        console.error('❌ API Error in Error block:', error);
         this.isUploading = false;
-        this.uploadError = 'Failed to analyze the visual. Ensure the analysis API is running.';
+        this.uploadError = error.message || 'Failed to analyze the visual. Ensure the analysis API is running.';
         this.cdr.detectChanges();
       }
     });
@@ -112,16 +126,32 @@ export class EventDetails implements OnInit {
       this.event.maxCapacity = calculatedMaxCapacity;
     }
 
-    // Calculate the risk score 'R' = Attendance / Max Capacity
     if (this.event.maxCapacity > 0) {
-      this.calculatedRiskScore = this.event.actualCrowd / this.event.maxCapacity;
+      if (this.analysisMode === 'density') {
+        // Calculate the risk score 'R' = Attendance / Max Capacity
+        this.calculatedRiskScore = this.event.actualCrowd / this.event.maxCapacity;
 
-      if (this.calculatedRiskScore <= 0.70) {
-        this.calculatedRiskLevel = 'Green';
-      } else if (this.calculatedRiskScore > 0.70 && this.calculatedRiskScore <= 1.00) {
-        this.calculatedRiskLevel = 'Yellow';
-      } else {
-        this.calculatedRiskLevel = 'Red';
+        if (this.calculatedRiskScore <= 0.70) {
+          this.calculatedRiskLevel = 'Green'; // Safe
+        } else if (this.calculatedRiskScore > 0.70 && this.calculatedRiskScore <= 1.00) {
+          this.calculatedRiskLevel = 'Yellow'; // Warning
+        } else {
+          this.calculatedRiskLevel = 'Red'; // Danger
+        }
+      } else if (this.analysisMode === 'panic') {
+        // Panic Equation: Weighted combination of Density (40%) and Movement (60%)
+        const densityFactor = Math.min(this.event.actualCrowd / this.event.maxCapacity, 1.0);
+        const movementFactor = this.analysisResults.movementScore || 0;
+
+        this.calculatedRiskScore = (densityFactor * 0.4) + (movementFactor * 0.6);
+
+        if (this.calculatedRiskScore < 0.40) {
+          this.calculatedRiskLevel = 'Green'; // Low Panic
+        } else if (this.calculatedRiskScore >= 0.40 && this.calculatedRiskScore < 0.70) {
+          this.calculatedRiskLevel = 'Yellow'; // Medium Panic
+        } else {
+          this.calculatedRiskLevel = 'Red'; // High Panic
+        }
       }
     }
 
@@ -130,6 +160,27 @@ export class EventDetails implements OnInit {
         this.isCalculatingRisk = false;
         this.event = updatedEvent;
         this.showRiskDashboard = true;
+
+        if (this.calculatedRiskLevel === 'Yellow' || this.calculatedRiskLevel === 'Red') {
+            const riskStatusMap: { [key: string]: string } = {
+               'Yellow': 'MEDIUM',
+               'Red': 'HIGH'
+            };
+            const riskStatus = riskStatusMap[this.calculatedRiskLevel];
+            const alertPayload = {
+               event: { id: this.event.id },
+               user: { id: this.authService.getUserId() },
+               riskStatus: riskStatus,
+               message: `Automatically detected ${riskStatus} risk level due to ${this.analysisMode} analysis of ${this.event.eventName}. Risk Score: ${(this.calculatedRiskScore! * 100).toFixed(1)}%`,
+               isOpen: false,
+               isActive: true
+            };
+            this.alertService.saveAlert(alertPayload).subscribe({
+                next: () => console.log('Risk alert successfully saved to backend'),
+                error: (err) => console.error('Failed to save risk alert', err)
+            });
+        }
+
         // Optionally show success notification here
         alert('Event risk and capacity updated successfully!');
         this.cdr.detectChanges();

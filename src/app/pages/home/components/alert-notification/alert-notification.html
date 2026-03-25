@@ -1,0 +1,180 @@
+<div class="h-full w-full rounded-2xl bg-white/5 p-6 backdrop-blur-md border border-white/10 flex flex-col">
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                Alert Notifications</h1>
+            <p class="text-gray-400 mt-2">Manage your system and event alerts</p>
+        </div>
+        <button (click)="loadAlerts()"
+            class="flex items-center gap-2 rounded-lg bg-blue-600/80 px-4 py-2 font-medium text-white transition-all hover:bg-blue-600 hover:shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+            <i class="fas fa-sync-alt" [class.animate-spin]="isLoading"></i>
+            Refresh
+        </button>
+    </div>
+
+    <div *ngIf="isLoading" class="flex flex-1 items-center justify-center">
+        <div class="h-12 w-12 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
+    </div>
+
+    <div *ngIf="!isLoading && alerts.length === 0" class="flex flex-1 flex-col items-center justify-center text-gray-400">
+        <i class="fas fa-bell-slash text-6xl mb-4 text-gray-600"></i>
+        <p class="text-xl">No alerts found</p>
+    </div>
+
+    <!-- Table -->
+    <div class="flex-1 overflow-auto rounded-xl border border-white/10 bg-black/20" *ngIf="!isLoading && alerts.length > 0">
+        <table class="w-full text-left text-sm text-gray-300">
+            <thead class="sticky top-0 bg-black/60 text-xs uppercase text-gray-400 backdrop-blur-md z-10">
+                <tr>
+                    <th class="px-6 py-4 font-medium tracking-wider">Status</th>
+                    <th class="px-6 py-4 font-medium tracking-wider">Event</th>
+                    <th class="px-6 py-4 font-medium tracking-wider">User</th>
+                    <th class="px-6 py-4 font-medium tracking-wider">Risk Level</th>
+                    <th class="px-6 py-4 font-medium tracking-wider">Message</th>
+                    <th class="px-6 py-4 font-medium tracking-wider text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                <tr *ngFor="let alert of alerts" 
+                    class="transition-all hover:bg-white/5 cursor-pointer"
+                    [ngClass]="{'bg-blue-900/20 shadow-[inset_4px_0_0_rgba(59,130,246,0.8)]': !alert.isOpen}"
+                    (click)="openAlertPopup(alert)">
+                    
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span *ngIf="!alert.isOpen" class="relative flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+                        </span>
+                        <span *ngIf="alert.isOpen" class="h-3 w-3 rounded-full bg-gray-500 inline-block"></span>
+                    </td>
+                    
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="font-medium text-white">{{ alert.event?.eventName || 'N/A' }}</div>
+                        <div class="text-xs text-gray-400">{{ alert.event?.eventCategory || '' }}</div>
+                    </td>
+                    
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center gap-3">
+                            <div class="h-8 w-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-xs" *ngIf="alert.user?.userName">
+                                {{ alert.user.userName.charAt(0).toUpperCase() }}
+                            </div>
+                            <div>
+                                <div class="font-medium text-white">{{ alert.user?.userName || 'System' }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="rounded-full px-3 py-1 text-xs font-semibold"
+                            [ngClass]="getRiskColor(alert.riskStatus)">
+                            {{ alert.riskStatus || 'UNKNOWN' }}
+                        </span>
+                    </td>
+                    
+                    <td class="px-6 py-4">
+                        <div class="max-w-md truncate" [class.font-bold]="!alert.isOpen" [class.text-white]="!alert.isOpen">
+                            {{ alert.message }}
+                        </div>
+                    </td>
+                    
+                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <button *ngIf="!alert.isOpen" (click)="openAlertPopup(alert); $event.stopPropagation()"
+                                class="rounded-lg bg-blue-500/10 px-3 py-1.5 text-blue-400 font-bold tracking-wider uppercase text-[10px] transition-all hover:bg-blue-500/20 hover:text-blue-300 border border-blue-500/30">
+                                Open
+                            </button>
+                            <button (click)="deleteAlert(alert); $event.stopPropagation()"
+                                class="rounded-lg bg-red-500/10 p-2 text-red-500 transition-all hover:bg-red-500/20 hover:text-red-400 w-9 h-9 flex items-center justify-center">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Popup Modal -->
+<div *ngIf="showPopup && selectedAlert" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-black/90 border border-white/20 rounded-2xl p-6 max-w-lg w-full shadow-2xl relative animate-fade-in-up">
+        <button (click)="closePopup()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+        
+        <div class="flex items-center gap-3 mb-6">
+            <span class="rounded-full px-3 py-1 text-xs font-semibold"
+                [ngClass]="getRiskColor(selectedAlert.riskStatus)">
+                {{ selectedAlert.riskStatus || 'UNKNOWN' }}
+            </span>
+            <h3 class="text-xl font-bold text-white">Alert Details</h3>
+        </div>
+        
+        <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+            <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                <p class="text-xs text-gray-400 mb-1 uppercase tracking-wider font-semibold">Event</p>
+                <div class="flex items-center gap-3">
+                    <div class="mt-1 p-2 rounded-lg bg-white/5 border border-white/10">
+                       <i class="fas fa-calendar-alt text-blue-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-white font-medium">{{ selectedAlert.event?.eventName || 'N/A' }}</p>
+                        <p class="text-xs text-gray-400">{{ selectedAlert.event?.eventType || '' }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                <p class="text-xs text-gray-400 mb-1 uppercase tracking-wider font-semibold">Message</p>
+                <p class="text-white text-md leading-relaxed flex-1">{{ selectedAlert.message }}</p>
+            </div>
+
+            <!-- Venue Map Section -->
+            <div class="rounded-xl border border-white/10 overflow-hidden" *ngIf="selectedAlert.event?.venue?.latitude != null">
+                <div class="bg-white/5 px-4 py-3 flex items-center justify-between border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-map-marker-alt text-red-400"></i>
+                        <div>
+                            <p class="text-white text-sm font-semibold">{{ selectedAlert.event?.venue?.venueName || 'Venue' }}</p>
+                            <p class="text-xs text-gray-400">{{ selectedAlert.event?.venue?.location || '' }} &bull; Lat: {{ selectedAlert.event?.venue?.latitude }}, Lon: {{ selectedAlert.event?.venue?.longitude }}</p>
+                        </div>
+                    </div>
+                    <a [href]="getGoogleMapsUrl(selectedAlert)!" target="_blank"
+                        class="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 font-semibold transition-colors shrink-0">
+                        <i class="fas fa-external-link-alt"></i> Google Maps
+                    </a>
+                </div>
+                <iframe
+                    [src]="getVenueMapUrl(selectedAlert)!"
+                    width="100%"
+                    height="250"
+                    frameborder="0"
+                    scrolling="no"
+                    style="border: none; display: block;"
+                    title="Venue Location Map">
+                </iframe>
+            </div>
+
+            <!-- No coordinates fallback -->
+            <div class="bg-white/5 p-4 rounded-xl border border-yellow-500/20 flex items-center gap-3"
+                 *ngIf="selectedAlert.event?.venue?.latitude == null">
+                <i class="fas fa-map-marker-alt text-yellow-400"></i>
+                <p class="text-yellow-300 text-sm">Venue location coordinates are not available.</p>
+            </div>
+        </div>
+        
+        <div class="mt-6 flex items-center justify-between gap-3 flex-wrap">
+            <button (click)="shareLocation(selectedAlert)"
+                class="flex items-center gap-2 rounded-lg px-5 py-2.5 font-semibold text-sm transition-all"
+                [ngClass]="copiedLocation ? 'bg-green-600 text-white' : 'bg-red-600/90 hover:bg-red-600 text-white shadow-lg hover:shadow-red-500/30'"
+                *ngIf="selectedAlert.event?.venue?.latitude != null">
+                <i class="fas" [ngClass]="copiedLocation ? 'fa-check' : 'fa-share-alt'"></i>
+                {{ copiedLocation ? 'Location Copied!' : 'Share for Emergency Services' }}
+            </button>
+            <div *ngIf="selectedAlert.event?.venue?.latitude == null"></div>
+            <button (click)="closePopup()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2.5 rounded-lg font-semibold transition-all shadow-lg hover:shadow-blue-500/30">
+                Close
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,5 @@
+/* Scope explicitly to component */
+:host {
+    display: block;
+    height: 100%;
+}

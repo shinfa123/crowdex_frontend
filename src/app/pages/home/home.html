@@ -13,9 +13,13 @@
             <ul class="space-y-2 px-2">
                 <li *ngFor="let item of menuItems">
                     <button (click)="onMenuClick(item.name)"
-                        class="flex w-full items-center rounded-lg px-4 py-3 text-left transition-all duration-200 hover:bg-white/10"
+                        class="flex w-full items-center justify-between rounded-lg px-4 py-3 text-left transition-all duration-200 hover:bg-white/10"
                         [ngClass]="{'bg-blue-600/80 text-white shadow-lg': selectedMenu === item.name, 'text-gray-300 hover:text-white': selectedMenu !== item.name}">
                         <span class="font-medium">{{ item.name }}</span>
+                        <span *ngIf="item.name === 'Alert Notification' && unreadAlertCount > 0" 
+                              class="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white shadow-sm ring-1 ring-black/40 animate-pulse">
+                            {{ unreadAlertCount > 99 ? '99+' : unreadAlertCount }}
+                        </span>
                     </button>
                 </li>
             </ul>
@@ -61,6 +65,9 @@
             </div>
             <div *ngIf="selectedMenu === 'About'" class="h-full">
                 <app-about></app-about>
+            </div>
+            <div *ngIf="selectedMenu === 'Alert Notification'" class="h-full">
+                <app-alert-notification></app-alert-notification>
             </div>
         </div>
     </main>
